@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import random
+import uuid
 
 from confluent_kafka import Message
 from dotenv import load_dotenv
@@ -21,10 +22,13 @@ def publish_trips(count: int, invalid: int) -> None:
     """Publishes trips, the last `invalid` ones with a distance of 0."""
     producer = EventProducer()
     topic = os.getenv("KAFKA_TOPIC")
+    # Each run gets its own prefix, so a new batch never reuses the ids of
+    # an earlier one: only a replay prices the same trip again
+    batch = uuid.uuid4().hex[:4]
 
     for number in range(count + invalid):
         trip = {
-            "trip_id": f"trip-{number}",
+            "trip_id": f"trip-{batch}-{number}",
             "city": CITIES[number % len(CITIES)],
             "distance_km": round(random.uniform(1, 25), 1),
         }
@@ -32,7 +36,8 @@ def publish_trips(count: int, invalid: int) -> None:
             trip["distance_km"] = 0
         producer.publish(topic, trip["city"], trip)
     producer.flush()
-    print(f"✓ Produced {count + invalid} trips ({invalid} invalid)")
+    print(f"✓ Produced {count + invalid} trips ({invalid} invalid) "
+          f"in batch {batch}")
 
 
 def price_trips(topic: str, group: str, stop_idle: bool = False) -> None:
