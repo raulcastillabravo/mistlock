@@ -27,7 +27,3 @@ class TripStore:
         """Returns the number of trips and the sum of their fares."""
         query = "SELECT COUNT(*), COALESCE(SUM(fare), 0) FROM trips"
         return self._connection.execute(query).fetchone()
-
-    def clear(self) -> None:
-        with self._connection:
-            self._connection.execute("DELETE FROM trips")

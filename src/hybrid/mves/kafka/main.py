@@ -2,7 +2,6 @@ import argparse
 import json
 import os
 import random
-import time
 
 from confluent_kafka import Message
 from dotenv import load_dotenv
@@ -22,7 +21,6 @@ def publish_trips(count: int, invalid: int) -> None:
     """Publishes trips, the last `invalid` ones with a distance of 0."""
     producer = EventProducer()
     topic = os.getenv("KAFKA_TOPIC")
-    start = time.perf_counter()
 
     for number in range(count + invalid):
         trip = {
@@ -34,15 +32,10 @@ def publish_trips(count: int, invalid: int) -> None:
             trip["distance_km"] = 0
         producer.publish(topic, trip["city"], trip)
     producer.flush()
-
-    elapsed = time.perf_counter() - start
-    print(f"✓ Produced {count + invalid} trips "
-          f"({invalid} invalid) at {(count + invalid) / elapsed:.0f} trips/s")
+    print(f"✓ Produced {count + invalid} trips ({invalid} invalid)")
 
 
-def price_trips(
-    topic: str, group: str, retrying: bool, stop_idle: bool = False
-) -> None:
+def price_trips(topic: str, group: str, stop_idle: bool = False) -> None:
     """Prices the trips of `topic`, routing the failures."""
     pricing = Pricing()
     store = TripStore()
@@ -50,8 +43,7 @@ def price_trips(
     consumer = EventConsumer(topic, group)
 
     def process(message: Message) -> None:
-        if retrying:
-            RetryRouter.wait_for_turn(message)
+        RetryRouter.wait_for_turn(message)
         trip = json.loads(message.value())
         try:
             fare = pricing.fare(trip)
@@ -78,7 +70,8 @@ def redrive() -> None:
     consumer = EventConsumer(os.getenv("KAFKA_DLQ_TOPIC"), "redrive")
 
     def resend(message: Message) -> None:
-        producer.publish(topic, message.key(), json.loads(message.value()))
+        # Without headers: the event starts again with no attempts
+        producer.publish(topic, message.key(), message.value())
         producer.flush()
         print(f"✓ Redriven: {json.loads(message.value())['trip_id']}")
 
@@ -116,18 +109,16 @@ def main() -> None:
     if args.publish:
         publish_trips(args.count, args.invalid)
     elif args.consume:
-        price_trips(os.getenv("KAFKA_TOPIC"), group, retrying=False)
+        price_trips(os.getenv("KAFKA_TOPIC"), group)
     elif args.retry:
-        price_trips(os.getenv("KAFKA_RETRY_TOPIC"), f"{group}.retry",
-                    retrying=True)
+        price_trips(os.getenv("KAFKA_RETRY_TOPIC"), f"{group}.retry")
     elif args.redrive:
         redrive()
     elif args.report:
         report()
     else:
         publish_trips(args.count, args.invalid)
-        price_trips(os.getenv("KAFKA_TOPIC"), group, retrying=False,
-                    stop_idle=True)
+        price_trips(os.getenv("KAFKA_TOPIC"), group, stop_idle=True)
         report()
 
 
