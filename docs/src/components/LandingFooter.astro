@@ -1,13 +1,5 @@
 ---
 import { siteConfig } from "../config";
-
-const isSpanish = Astro.url.pathname.startsWith("/es");
-const mentoring = isSpanish
-  ? { label: "Mentoría 1:1", title: "Mentoría 1:1 con Raúl Castilla Bravo" }
-  : {
-      label: "Mentoring (ES)",
-      title: "1:1 mentoring with Raúl Castilla Bravo, in Spanish",
-    };
 ---
 
 <div class="landing-footer">
@@ -24,14 +16,6 @@ const mentoring = isSpanish
       href={`${siteConfig.githubUrl}/blob/main/CONTRIBUTING.md`}
       target="_blank"
       rel="noopener noreferrer">Contributing</a
-    >
-    <span class="sep" aria-hidden="true"> · </span>
-    <a
-      href="https://raulcastillabravo.com"
-      title={mentoring.title}
-      target="_blank"
-      rel="noopener noreferrer"
-      data-umami-event="out-mentoring-footer">{mentoring.label}</a
     >
   </div>
   <p class="landing-footer__built">
