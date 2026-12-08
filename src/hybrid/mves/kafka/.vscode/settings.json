@@ -12,5 +12,18 @@
             "bootstrap": "127.0.0.1:9092"
         }
     ],
-    "kafka.clusters.selected": "local-bG9jYWxob3N0OjkwOTI"
+    "kafka.clusters.selected": "local-bG9jYWxob3N0OjkwOTI",
+    "sqltools.connections": [
+        {
+            "ssh": "Disabled",
+            "previewLimit": 50,
+            "server": "localhost",
+            "port": 5432,
+            "driver": "PostgreSQL",
+            "name": "Postgres",
+            "database": "ridestream",
+            "username": "admin",
+            "password": "admin123"
+        }
+    ]
 }

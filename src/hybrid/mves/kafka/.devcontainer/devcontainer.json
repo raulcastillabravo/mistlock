@@ -15,7 +15,9 @@
 			"extensions": [
 				"ms-python.python",
 				"tamasfe.even-better-toml",
-				"jeppeandersen.vscode-kafka"
+				"jeppeandersen.vscode-kafka",
+				"mtxr.sqltools",
+				"mtxr.sqltools-driver-pg"
 			]
 		}
 	},

@@ -33,11 +33,24 @@ services:
     depends_on:
       - kafka
 
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - postgres_data:/var/lib/postgresql/data
+
   dev:
     image: mcr.microsoft.com/devcontainers/python:3.12-bookworm
     network_mode: host
     depends_on:
       - kafka
+      - postgres
     volumes:
       - .:/app:cached
     working_dir: /app
@@ -45,3 +58,4 @@ services:
 
 volumes:
   kafka_data:
+  postgres_data:
