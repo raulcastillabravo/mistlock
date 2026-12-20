@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trips-consumer
+spec:
+  # Desired state: Kubernetes keeps this number of pods running
+  replicas: 1
+  selector:
+    matchLabels:
+      app: trips-consumer
+  template:
+    metadata:
+      labels:
+        app: trips-consumer
+    spec:
+      containers:
+        - name: consumer
+          image: trips-consumer:1
+          # The image is loaded into minikube by hand, not downloaded
+          imagePullPolicy: Never
+          args: ["-c", "--delay", "1"]
+          envFrom:
+            - configMapRef:
+                name: trips-consumer

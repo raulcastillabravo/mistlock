@@ -1,0 +1,10 @@
+# The .env of the consumers that run inside the cluster
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: trips-consumer
+data:
+  # Inside a pod, 127.0.0.1 is the pod itself. This name is the host machine.
+  KAFKA_BOOTSTRAP_SERVERS: host.minikube.internal:9095
+  KAFKA_TOPIC: trips
+  KAFKA_GROUP_ID: trips-consumer

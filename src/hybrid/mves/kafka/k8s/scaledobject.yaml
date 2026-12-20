@@ -1,0 +1,25 @@
+# Tells KEDA how many consumers to run, based on the lag of the group
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: trips-consumer
+spec:
+  scaleTargetRef:
+    name: trips-consumer
+  minReplicaCount: 1
+  maxReplicaCount: 6
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          # Wait before removing pods. The default is 300 seconds, too long
+          # to see it in the lab.
+          stabilizationWindowSeconds: 30
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: host.minikube.internal:9095
+        topic: trips
+        consumerGroup: trips-consumer
+        # One consumer for every 50 pending trips
+        lagThreshold: "50"
